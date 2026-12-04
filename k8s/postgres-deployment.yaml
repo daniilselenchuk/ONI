@@ -1,0 +1,76 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  annotations:
+    kompose.cmd: C:\Users\danii\AppData\Local\Microsoft\WinGet\Links\kompose.exe convert -f docker-compose-k8s.yml -o k8s/
+    kompose.version: 1.39.0 (f90c0f540)
+  labels:
+    io.kompose.service: postgres
+  name: postgres
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      io.kompose.service: postgres
+  strategy:
+    type: Recreate
+  template:
+    metadata:
+      annotations:
+        kompose.cmd: C:\Users\danii\AppData\Local\Microsoft\WinGet\Links\kompose.exe convert -f docker-compose-k8s.yml -o k8s/
+        kompose.version: 1.39.0 (f90c0f540)
+      labels:
+        io.kompose.service: postgres
+    spec:
+      containers:
+        - env:
+            - name: POSTGRES_DB
+              value: postgres
+            - name: POSTGRES_PASSWORD
+              value: my_secret_password
+            - name: POSTGRES_USER
+              value: postgres
+          image: postgres
+          livenessProbe:
+            exec:
+              command:
+                - pg_isready
+                - -h
+                - 127.0.0.1
+                - -U
+                - postgres
+            failureThreshold: 5
+            periodSeconds: 10
+            timeoutSeconds: 5
+          readinessProbe:
+            exec:
+              command: [pg_isready, -h, 127.0.0.1, -U, postgres]
+            periodSeconds: 5
+            timeoutSeconds: 5
+          startupProbe:
+            exec:
+              command: [pg_isready, -h, 127.0.0.1, -U, postgres]
+            periodSeconds: 5
+            timeoutSeconds: 5
+            failureThreshold: 60
+          name: book-dbs
+          ports:
+            - containerPort: 5432
+              protocol: TCP
+          volumeMounts:
+            - mountPath: /var/lib/postgresql
+              name: postgres-cm0
+            - mountPath: /docker-entrypoint-initdb.d/init.sql
+              name: postgres-cm1
+              subPath: init.sql
+      restartPolicy: Always
+      volumes:
+        - name: postgres-cm0
+          persistentVolumeClaim:
+            claimName: postgres-cm0
+        - configMap:
+            items:
+              - key: init.sql
+                path: init.sql
+            name: postgres-cm1
+          name: postgres-cm1
