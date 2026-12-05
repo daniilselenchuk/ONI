@@ -1,0 +1,386 @@
+{
+  "_type": "export",
+  "__export_format": 4,
+  "__export_source": "oni-split",
+  "resources": [
+    {
+      "_id": "wrk_oni",
+      "_type": "workspace",
+      "name": "ONI",
+      "description": "Проверка трёх микросервисов",
+      "scope": "collection"
+    },
+    {
+      "_id": "env_oni",
+      "_type": "environment",
+      "parentId": "wrk_oni",
+      "name": "Docker",
+      "data": {
+        "account": "http://localhost:9000/api/account",
+        "auth": "http://localhost:9001/api/auth",
+        "transaction": "http://localhost:9002/api/transaction",
+        "refresh_token": "REPLACE_WITH_REFRESH_TOKEN"
+      }
+    },
+    {
+      "_id": "env_kuber",
+      "_type": "environment",
+      "parentId": "env_oni",
+      "name": "Kubernetes",
+      "data": {
+        "account": "http://localhost:19000/api/account",
+        "auth": "http://localhost:19001/api/auth",
+        "transaction": "http://localhost:19002/api/transaction"
+      }
+    },
+    {
+      "_id": "grp_account",
+      "_type": "request_group",
+      "parentId": "wrk_oni",
+      "name": "account",
+      "description": "Запросы сервиса account"
+    },
+    {
+      "_id": "grp_auth",
+      "_type": "request_group",
+      "parentId": "wrk_oni",
+      "name": "auth",
+      "description": "Запросы сервиса auth"
+    },
+    {
+      "_id": "grp_transaction",
+      "_type": "request_group",
+      "parentId": "wrk_oni",
+      "name": "transaction",
+      "description": "Запросы сервиса transaction"
+    },
+    {
+      "_id": "req_createUser",
+      "_type": "request",
+      "parentId": "grp_account",
+      "name": "createUser",
+      "description": "Создать пользователя. Используйте уникальные логин и телефон.",
+      "method": "POST",
+      "url": "{{ _.account }}/user",
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {},
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"login\": \"testuser\",\n  \"password\": \"TestPass123!\",\n  \"phone\": \"9001112233\",\n  \"firstName\": \"Test\",\n  \"lastName\": \"User\",\n  \"middleName\": \"Example\",\n  \"email\": \"test@example.com\"\n}"
+      },
+      "pathParameters": []
+    },
+    {
+      "_id": "req_getUsers",
+      "_type": "request",
+      "parentId": "grp_account",
+      "name": "getUsers",
+      "description": "Получить список пользователей и скопировать userId.",
+      "method": "GET",
+      "url": "{{ _.account }}/user",
+      "parameters": [],
+      "headers": [],
+      "authentication": {},
+      "body": {},
+      "pathParameters": []
+    },
+    {
+      "_id": "req_getUser",
+      "_type": "request",
+      "parentId": "grp_account",
+      "name": "getUser",
+      "description": "Укажите userId в параметре пути id.",
+      "method": "GET",
+      "url": "{{ _.account }}/user/:id",
+      "parameters": [],
+      "headers": [],
+      "authentication": {},
+      "body": {},
+      "pathParameters": [
+        {
+          "name": "id",
+          "value": "REPLACE_WITH_ID"
+        }
+      ]
+    },
+    {
+      "_id": "req_updateUser",
+      "_type": "request",
+      "parentId": "grp_account",
+      "name": "updateUser",
+      "description": "userId в JSON должен совпадать с id в пути из-за особенности текущего DTO.",
+      "method": "PATCH",
+      "url": "{{ _.account }}/user/:id",
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {},
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"userId\": \"REPLACE_WITH_ID\",\n  \"firstName\": \"Updated\"\n}"
+      },
+      "pathParameters": [
+        {
+          "name": "id",
+          "value": "REPLACE_WITH_ID"
+        }
+      ]
+    },
+    {
+      "_id": "req_verifyCredentials",
+      "_type": "request",
+      "parentId": "grp_account",
+      "name": "verifyCredentials",
+      "description": "Укажите login и password во вкладке Params.",
+      "method": "GET",
+      "url": "{{ _.account }}/user/verification",
+      "parameters": [
+        {
+          "name": "login",
+          "value": "testuser"
+        },
+        {
+          "name": "password",
+          "value": "TestPass123!"
+        }
+      ],
+      "headers": [],
+      "authentication": {},
+      "body": {},
+      "pathParameters": []
+    },
+    {
+      "_id": "req_changeBalance",
+      "_type": "request",
+      "parentId": "grp_account",
+      "name": "changeBalance",
+      "description": "Внутренний обработчик события. Для обычного тестирования используйте createDeposit.",
+      "method": "POST",
+      "url": "{{ _.account }}/user/balance",
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {},
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"userId\": \"REPLACE_WITH_ID\",\n  \"transactionId\": \"REPLACE_WITH_TRANSACTION_ID\",\n  \"amount\": \"100\",\n  \"transactionType\": \"DEPOSIT\"\n}"
+      },
+      "pathParameters": []
+    },
+    {
+      "_id": "req_deleteUser",
+      "_type": "request",
+      "parentId": "grp_account",
+      "name": "deleteUser",
+      "description": "Мягкое удаление пользователя. Выполнять последним.",
+      "method": "DELETE",
+      "url": "{{ _.account }}/user/:id",
+      "parameters": [],
+      "headers": [],
+      "authentication": {},
+      "body": {},
+      "pathParameters": [
+        {
+          "name": "id",
+          "value": "REPLACE_WITH_ID"
+        }
+      ]
+    },
+    {
+      "_id": "req_login",
+      "_type": "request",
+      "parentId": "grp_auth",
+      "name": "login",
+      "description": "Войти и получить access и refresh.",
+      "method": "POST",
+      "url": "{{ _.auth }}/login",
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {},
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"login\": \"testuser\",\n  \"password\": \"TestPass123!\"\n}"
+      },
+      "pathParameters": []
+    },
+    {
+      "_id": "req_refreshTokens",
+      "_type": "request",
+      "parentId": "grp_auth",
+      "name": "refreshTokens",
+      "description": "Вставьте refresh, полученный при входе.",
+      "method": "POST",
+      "url": "{{ _.auth }}/refresh/token",
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {},
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"refresh\": \"{{ _.refresh_token }}\"\n}"
+      },
+      "pathParameters": []
+    },
+    {
+      "_id": "req_getServiceInfo",
+      "_type": "request",
+      "parentId": "grp_auth",
+      "name": "getServiceInfo",
+      "description": "Служебный статус Auth, ожидается JSON.",
+      "method": "GET",
+      "url": "{{ _.auth }}",
+      "parameters": [],
+      "headers": [],
+      "authentication": {},
+      "body": {},
+      "pathParameters": []
+    },
+    {
+      "_id": "req_createDeposit",
+      "_type": "request",
+      "parentId": "grp_transaction",
+      "name": "createDeposit",
+      "description": "Создание операции. Сумма в копейках. Отправляйте один раз, проверяйте результат через GET.",
+      "method": "POST",
+      "url": "{{ _.transaction }}",
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {},
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"userId\": \"REPLACE_WITH_ID\",\n  \"amount\": \"100\",\n  \"transactionType\": \"DEPOSIT\"\n}"
+      },
+      "pathParameters": []
+    },
+    {
+      "_id": "req_createWithdrawal",
+      "_type": "request",
+      "parentId": "grp_transaction",
+      "name": "createWithdrawal",
+      "description": "Создание операции. Сумма в копейках. Отправляйте один раз, проверяйте результат через GET.",
+      "method": "POST",
+      "url": "{{ _.transaction }}",
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {},
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"userId\": \"REPLACE_WITH_ID\",\n  \"amount\": \"100\",\n  \"transactionType\": \"WITHDRAWL\"\n}"
+      },
+      "pathParameters": []
+    },
+    {
+      "_id": "req_createTransfer",
+      "_type": "request",
+      "parentId": "grp_transaction",
+      "name": "createTransfer",
+      "description": "Создание операции. Сумма в копейках. Отправляйте один раз, проверяйте результат через GET.",
+      "method": "POST",
+      "url": "{{ _.transaction }}",
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {},
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"userId\": \"REPLACE_WITH_ID\",\n  \"amount\": \"100\",\n  \"transactionType\": \"TRANSFER\",\n  \"recipient\": \"REPLACE_WITH_RECIPIENT_ID\"\n}"
+      },
+      "pathParameters": []
+    },
+    {
+      "_id": "req_getTransactions",
+      "_type": "request",
+      "parentId": "grp_transaction",
+      "name": "getTransactions",
+      "description": "Список операций, ожидаются items и total.",
+      "method": "GET",
+      "url": "{{ _.transaction }}",
+      "parameters": [],
+      "headers": [],
+      "authentication": {},
+      "body": {},
+      "pathParameters": []
+    },
+    {
+      "_id": "req_getTransaction",
+      "_type": "request",
+      "parentId": "grp_transaction",
+      "name": "getTransaction",
+      "description": "Укажите идентификатор операции.",
+      "method": "GET",
+      "url": "{{ _.transaction }}/:id",
+      "parameters": [],
+      "headers": [],
+      "authentication": {},
+      "body": {},
+      "pathParameters": [
+        {
+          "name": "id",
+          "value": "REPLACE_WITH_ID"
+        }
+      ]
+    },
+    {
+      "_id": "req_getTransactionHealth",
+      "_type": "request",
+      "parentId": "grp_transaction",
+      "name": "getTransactionHealth",
+      "description": "Служебный статус Transaction.",
+      "method": "GET",
+      "url": "{{ _.transaction }}/health",
+      "parameters": [],
+      "headers": [],
+      "authentication": {},
+      "body": {},
+      "pathParameters": []
+    },
+    {
+      "_id": "env_parallel",
+      "_type": "environment",
+      "parentId": "env_oni",
+      "name": "Docker parallel",
+      "data": {
+        "account": "http://localhost:29000/api/account",
+        "auth": "http://localhost:29001/api/auth",
+        "transaction": "http://localhost:29002/api/transaction"
+      }
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+services:
+  account:
+    build:
+      context: ../account
+      dockerfile: Dockerfile
+  transaction:
+    build:
+      context: ../transaction
+      dockerfile: Dockerfile
+  transaction_migration:
+    build:
+      context: ../transaction
+      dockerfile: Dockerfile.migration
+  account_migration:
+    build:
+      context: ../account
+      dockerfile: Dockerfile.migration
+  auth:
+    build:
+      context: ../auth
+      dockerfile: Dockerfile

@@ -2,7 +2,8 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   annotations:
-    kompose.cmd: C:\Users\danii\AppData\Local\Microsoft\WinGet\Links\kompose.exe convert -f docker-compose-k8s.yml -o k8s/
+    kompose.cmd: C:\Users\danii\AppData\Local\Microsoft\WinGet\Links\kompose.exe convert
+      -f docker-compose-k8s.yml -o k8s/
     kompose.version: 1.39.0 (f90c0f540)
   labels:
     io.kompose.service: account
@@ -17,71 +18,65 @@ spec:
   template:
     metadata:
       annotations:
-        kompose.cmd: C:\Users\danii\AppData\Local\Microsoft\WinGet\Links\kompose.exe convert -f docker-compose-k8s.yml -o k8s/
+        kompose.cmd: C:\Users\danii\AppData\Local\Microsoft\WinGet\Links\kompose.exe
+          convert -f docker-compose-k8s.yml -o k8s/
         kompose.version: 1.39.0 (f90c0f540)
       labels:
         io.kompose.service: account
     spec:
       containers:
-        - env:
-            - name: DB_DATABASE
-              value: account-db
-            - name: DB_ENTITIES
-              value: dist/**/*.entity.js
-            - name: DB_HOST
-              value: postgres
-            - name: DB_LOGGING
-              value: "false"
-            - name: DB_MIGRATIONS
-              value: dist/module/database/migrations/*.js
-            - name: DB_MIGRATIONS_RUN
-              value: "true"
-            - name: DB_MIGRATIONS_TABLE_NAME
-              value: database_migrations
-            - name: DB_PASSWORD
-              value: my_secret_password
-            - name: DB_PORT
-              value: "5432"
-            - name: DB_TYPE
-              value: postgres
-            - name: DB_USERNAME
-              value: postgres
-            - name: HTTP_HOST
-              value: account
-            - name: HTTP_PORT
-              value: "9000"
-            - name: HTTP_PREFIX
-              value: /api/account
-            - name: HTTP_VERSION
-              value: "1"
-            - name: KAFKAJS_NO_PARTITIONER_WARNING
-              value: "1"
-            - name: KAFKA_CLIENT_BROKERS
-              value: kafka-broker:9092
-            - name: KAFKA_CLIENT_ID
-              value: account
-            - name: KAFKA_CONSUMER_GROUP_ID
-              value: account-consumer
-            - name: NODE_ENV
-              value: local
-            - name: REDIS_HOST
-              value: redis
-            - name: REDIS_PASSWORD
-              value: password
-            - name: REDIS_PORT
-              value: "6379"
-            - name: SERVICE_NAME
-              value: account
-          image: fndk/book_all-account
-          name: account
-          ports:
-            - containerPort: 9000
-              protocol: TCP
-          volumeMounts:
-            - mountPath: /app/src
-              name: account-cm0
+      - env:
+        - name: DB_DATABASE
+          value: account-db
+        - name: DB_ENTITIES
+          value: dist/**/*.entity.js
+        - name: DB_HOST
+          value: postgres
+        - name: DB_LOGGING
+          value: 'false'
+        - name: DB_MIGRATIONS
+          value: dist/module/database/migrations/*.js
+        - name: DB_MIGRATIONS_RUN
+          value: 'true'
+        - name: DB_MIGRATIONS_TABLE_NAME
+          value: database_migrations
+        - name: DB_PASSWORD
+          value: my_secret_password
+        - name: DB_PORT
+          value: '5432'
+        - name: DB_TYPE
+          value: postgres
+        - name: DB_USERNAME
+          value: postgres
+        - name: HTTP_HOST
+          value: account
+        - name: HTTP_PORT
+          value: '9000'
+        - name: HTTP_PREFIX
+          value: /api/account
+        - name: HTTP_VERSION
+          value: '1'
+        - name: KAFKAJS_NO_PARTITIONER_WARNING
+          value: '1'
+        - name: KAFKA_CLIENT_BROKERS
+          value: kafka-broker:9092
+        - name: KAFKA_CLIENT_ID
+          value: account
+        - name: KAFKA_CONSUMER_GROUP_ID
+          value: account-consumer
+        - name: NODE_ENV
+          value: local
+        - name: REDIS_HOST
+          value: redis
+        - name: REDIS_PASSWORD
+          value: password
+        - name: REDIS_PORT
+          value: '6379'
+        - name: SERVICE_NAME
+          value: account
+        image: fndk/book_all-account
+        name: account
+        ports:
+        - containerPort: 9000
+          protocol: TCP
       restartPolicy: Always
-      volumes:
-        - configMap:
-            name: account-cm0
-          name: account-cm0

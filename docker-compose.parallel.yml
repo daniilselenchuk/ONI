@@ -1,0 +1,38 @@
+name: oni-split
+services:
+  postgres:
+    ports: !override
+    - 127.0.0.1:25432:5432
+  redis:
+    ports: !override
+    - 127.0.0.1:26379:6379
+  zookeeper:
+    ports: !override
+    - 127.0.0.1:32181:2181
+  kafka-broker:
+    ports: !override
+    - 127.0.0.1:39092:29092
+    environment:
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka-broker:9092,PLAINTEXT_HOST://localhost:39092
+  kafka-ui:
+    ports: !override
+    - 127.0.0.1:39093:8080
+  redis-commander:
+    ports: !override
+    - 127.0.0.1:39094:8081
+  account:
+    ports: !override
+    - 127.0.0.1:29000:9000
+    image: fndk/book_all-account:${IMAGE_TAG:-split-local}
+  auth:
+    ports: !override
+    - 127.0.0.1:29001:9001
+    image: fndk/book_all-auth:${IMAGE_TAG:-split-local}
+  transaction:
+    ports: !override
+    - 127.0.0.1:29002:9002
+    image: fndk/book_all-transaction:${IMAGE_TAG:-split-local}
+  account_migration:
+    image: fndk/book_all-account_migration:${IMAGE_TAG:-split-local}
+  transaction_migration:
+    image: fndk/book_all-transaction_migration:${IMAGE_TAG:-split-local}

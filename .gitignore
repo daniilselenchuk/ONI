@@ -1,14 +1,9 @@
-# Local runtime data and generated files
-**/.git/
-**/node_modules/
-**/dist/
-**/build/
-**/coverage/
-**/volumes/
-*.log
-*.tsbuildinfo
+node_modules/
+dist/
+coverage/
+volumes/
 .env
 .env.*
 !.env.example
-!**/.env.example
-.DS_Store
+*.log
+*.tsbuildinfo

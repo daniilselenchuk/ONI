@@ -13,7 +13,7 @@ const { Test } = require('@nestjs/testing');
 const request = require('supertest');
 const { PATH_METADATA, METHOD_METADATA } = require('@nestjs/common/constants');
 const load = (file) => import(pathToFileURL(path.join(directory, 'dist', file)).href);
-const name = path.basename(directory);
+const name = require('./package.json').name;
 const prefix = `/api/${name}`;
 const controllers = [];
 const providers = [];
